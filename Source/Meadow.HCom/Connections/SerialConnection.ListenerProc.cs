@@ -28,6 +28,19 @@ namespace Meadow.Hcom
 
                 await Task.Delay(20);
 
+                // a quiet device never speaks first, so probe it every couple of seconds instead of only listening
+                if (timeout % 100 == 0 && _port.IsOpen && State != ConnectionState.MeadowAttached)
+                {
+                    try
+                    {
+                        EnqueueRequest(RequestBuilder.Build<GetDeviceInfoRequest>());
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"Unable to probe device: {ex.Message}");
+                    }
+                }
+
                 if (!_port.IsOpen)
                 {
                     try
