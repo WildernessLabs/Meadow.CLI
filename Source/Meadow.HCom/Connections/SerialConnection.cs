@@ -337,12 +337,12 @@ public partial class SerialConnection : ConnectionBase, IDisposable
                 throw new IOException($"Serial port '{_port.PortName}' is not available, the device may have been disconnected.");
             }
 
-            _state = ConnectionState.Disconnected;
+            State = ConnectionState.Disconnected;
             Thread.Sleep(100);
             waitedMs += 100;
         }
 
-        _state = ConnectionState.Connected;
+        State = ConnectionState.Connected;
 
         try
         {

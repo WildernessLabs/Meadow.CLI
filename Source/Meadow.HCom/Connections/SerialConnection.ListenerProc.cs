@@ -106,6 +106,9 @@ namespace Meadow.Hcom
                         }
                         catch (InvalidOperationException)
                         {
+                            // the port is gone or closed: report it and avoid spinning on the failing read
+                            State = ConnectionState.Disconnected;
+                            await Task.Delay(100);
                             if (AggressiveReconnectEnabled)
                             {
                                 Debug.WriteLine("Aggressively re-connecting");
@@ -115,6 +118,8 @@ namespace Meadow.Hcom
                         }
                         catch (IOException)
                         {
+                            State = ConnectionState.Disconnected;
+                            await Task.Delay(100);
                             if (AggressiveReconnectEnabled)
                             {
                                 Debug.WriteLine("Aggressively re-connecting");
@@ -173,7 +178,7 @@ namespace Meadow.Hcom
                                     }
 
                                     Debug.WriteLine($"{response.RequestType}");
-                                    _state = ConnectionState.MeadowAttached;
+                                    State = ConnectionState.MeadowAttached;
 
                                     if (response != null)
                                     {
