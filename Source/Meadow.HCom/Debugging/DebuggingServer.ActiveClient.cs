@@ -98,6 +98,11 @@ public partial class DebuggingServer
             {
                 _logger?.LogInformation($"{_debuggerName} has stopped debugging");
             }
+            catch (OperationCanceledException)
+            {
+                // normal shutdown: the session was cancelled, not an error
+                _logger?.LogDebug($"Receiving data from {_debuggerName} was cancelled");
+            }
             catch (Exception ex)
             {
                 _logger?.LogError($"Error receiving data from {_debuggerName}.\nError: {ex.Message}\nStackTrace:\n{ex.StackTrace}");
