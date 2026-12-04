@@ -28,6 +28,7 @@ public partial class SerialConnection : ConnectionBase, IDisposable
     private bool _maintainConnection;
     private Thread? _connectionManager = null;
     private readonly List<string> _textList = new List<string>();
+    private const int PortReopenTimeoutMs = 30000;
     private int _messageCount = 0;
     private ReadFileInfo? _readFileInfo = null;
     private string? _lastError = null;
@@ -261,7 +262,15 @@ public partial class SerialConnection : ConnectionBase, IDisposable
                 {
                     // if this is a file write, we need to packetize for progress
                     var payload = command.Serialize();
-                    EncodeAndSendPacket(payload);
+                    try
+                    {
+                        EncodeAndSendPacket(payload);
+                    }
+                    catch (Exception ex) when (ex is IOException || ex is OperationCanceledException)
+                    {
+                        // the port is gone: drop this request rather than killing the command thread
+                        _logger?.LogError($"Dropping request, port unavailable: {ex.Message}");
+                    }
                 }
             }
         }
@@ -313,11 +322,24 @@ public partial class SerialConnection : ConnectionBase, IDisposable
 
     private void EncodeAndSendPacket(byte[] messageBytes, int length, CancellationToken? cancellationToken = null)
     {
+        // wait for the port to open (it closes briefly when the device resets) but never forever:
+        // give up on cancellation, disposal or after a bounded wait so callers cannot hang on a lost device
+        var waitedMs = 0;
         while (!_port.IsOpen)
         {
+            if (_isDisposed || (cancellationToken?.IsCancellationRequested ?? false))
+            {
+                throw new OperationCanceledException();
+            }
+
+            if (waitedMs >= PortReopenTimeoutMs)
+            {
+                throw new IOException($"Serial port '{_port.PortName}' is not available, the device may have been disconnected.");
+            }
+
             _state = ConnectionState.Disconnected;
             Thread.Sleep(100);
-            // wait for the port to open
+            waitedMs += 100;
         }
 
         _state = ConnectionState.Connected;
