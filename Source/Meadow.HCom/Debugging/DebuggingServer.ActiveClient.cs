@@ -90,11 +90,11 @@ public partial class DebuggingServer
                     }
                 }
             }
-            catch (IOException ioe)
+            catch (IOException)
             {
                 _logger?.LogInformation($"{_debuggerName} has Disconnected");
             }
-            catch (ObjectDisposedException ode)
+            catch (ObjectDisposedException)
             {
                 _logger?.LogInformation($"{_debuggerName} has stopped debugging");
             }
