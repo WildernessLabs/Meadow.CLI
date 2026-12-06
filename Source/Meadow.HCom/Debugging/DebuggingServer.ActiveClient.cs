@@ -90,13 +90,18 @@ public partial class DebuggingServer
                     }
                 }
             }
-            catch (IOException ioe)
+            catch (IOException)
             {
                 _logger?.LogInformation($"{_debuggerName} has Disconnected");
             }
-            catch (ObjectDisposedException ode)
+            catch (ObjectDisposedException)
             {
                 _logger?.LogInformation($"{_debuggerName} has stopped debugging");
+            }
+            catch (OperationCanceledException)
+            {
+                // normal shutdown: the session was cancelled, not an error
+                _logger?.LogDebug($"Receiving data from {_debuggerName} was cancelled");
             }
             catch (Exception ex)
             {

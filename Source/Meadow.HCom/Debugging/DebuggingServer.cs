@@ -82,7 +82,7 @@ public partial class DebuggingServer : IDisposable
                 _activeClient = null;
             }
 
-            var client = new ActiveClient(_connection, _logger, _cancellationTokenSource?.Token);
+            var client = new ActiveClient(_connection, _logger, _cancellationTokenSource?.Token, _debuggerName);
             await client.Start(listener);
             _logger?.LogInformation("Debugger has connected" + Environment.NewLine);
             return client;
