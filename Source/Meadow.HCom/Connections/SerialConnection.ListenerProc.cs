@@ -68,10 +68,12 @@ namespace Meadow.Hcom
             {
                 Debug.WriteLine($"Device reset detected");
 
-                var timeout = 20;
+                // Attempts 100 ms apart, so about 30 seconds. A Meadow reset by its button takes about 2 seconds
+                // to be back, and giving up leaves the connection deaf for the rest of the debug session.
+                var timeout = 300;
                 try { _port.Close(); } catch { } // Swallow any exceptions on close - there is nothing we can do about it
 
-                while (!_port.IsOpen)
+                while (!_port.IsOpen && !_isDisposed)
                 {
                     if (timeout-- < 0)
                     {
