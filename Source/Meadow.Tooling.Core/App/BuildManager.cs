@@ -49,15 +49,30 @@ public partial class BuildManager : IBuildManager
 
         var success = true;
 
+        // Keep the clean output so a failure can be reported through BuildErrorText;
+        // otherwise callers (e.g. PublishApplication) fail with no explanation.
+        var cleanOutput = new List<string>();
+
         proc.ErrorDataReceived += (sendingProcess, errorLine) =>
         {
-            Debug.WriteLine(errorLine.Data);
+            if (errorLine.Data != null)
+            {
+                Debug.WriteLine(errorLine.Data);
+                lock (cleanOutput)
+                {
+                    cleanOutput.Add(errorLine.Data);
+                }
+            }
         };
         proc.OutputDataReceived += (sendingProcess, dataLine) =>
         {
             if (dataLine.Data != null)
             {
                 Debug.WriteLine(dataLine.Data);
+                lock (cleanOutput)
+                {
+                    cleanOutput.Add(dataLine.Data);
+                }
                 if (dataLine.Data.ToLower(CultureInfo.InvariantCulture).Contains("clean failed"))
                 {
                     Debug.WriteLine("Clean failed");
@@ -73,6 +88,15 @@ public partial class BuildManager : IBuildManager
         proc.WaitForExit();
         var exitCode = proc.ExitCode;
         proc.Close();
+
+        if (!success)
+        {
+            BuildErrorText.Add($"'dotnet clean' failed for {projectFilePath} (exit code {exitCode}):");
+            lock (cleanOutput)
+            {
+                BuildErrorText.AddRange(cleanOutput);
+            }
+        }
 
         return success;
     }
