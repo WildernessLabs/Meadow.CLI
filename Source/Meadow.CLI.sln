@@ -36,6 +36,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Meadow.Tooling.Core", "Mead
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Meadow.Repository", "Meadow.Repository\Meadow.Repository.csproj", "{66E4476E-41C6-4618-BBC2-98C6277757E6}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Meadow.Tooling.Core.Unit.Tests", "Tests\Meadow.Tooling.Core.Unit.Tests\Meadow.Tooling.Core.Unit.Tests.csproj", "{1EFA0664-5990-4824-98CA-5018EC4ADDA3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -106,6 +108,10 @@ Global
 		{A22DBF4A-E472-445E-96C0-930C126039C2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A22DBF4A-E472-445E-96C0-930C126039C2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A22DBF4A-E472-445E-96C0-930C126039C2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1EFA0664-5990-4824-98CA-5018EC4ADDA3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1EFA0664-5990-4824-98CA-5018EC4ADDA3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1EFA0664-5990-4824-98CA-5018EC4ADDA3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1EFA0664-5990-4824-98CA-5018EC4ADDA3}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -115,6 +121,7 @@ Global
 		{5EE89C75-DCDA-40A6-920B-0FA7915AB1D8} = {21DDDD82-ED2C-49F3-988A-97F34D4AE8F5}
 		{6D8D2257-09C0-4DCF-9E06-60A7D44A3FDC} = {21DDDD82-ED2C-49F3-988A-97F34D4AE8F5}
 		{E5DD4338-135A-4906-B67D-3EF2C44C96D9} = {21DDDD82-ED2C-49F3-988A-97F34D4AE8F5}
+		{1EFA0664-5990-4824-98CA-5018EC4ADDA3} = {21DDDD82-ED2C-49F3-988A-97F34D4AE8F5}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {9BA76C46-6C2E-447A-BCAD-423B3C51C52D}
