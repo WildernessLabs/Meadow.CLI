@@ -72,6 +72,7 @@ namespace Meadow.Hcom
                 // to be back, and giving up leaves the connection deaf for the rest of the debug session.
                 var timeout = 300;
                 try { _port.Close(); } catch { } // Swallow any exceptions on close - there is nothing we can do about it
+                State = ConnectionState.Disconnected;
 
                 while (!_port.IsOpen && !_isDisposed)
                 {
