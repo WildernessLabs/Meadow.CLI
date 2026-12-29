@@ -266,10 +266,10 @@ public partial class SerialConnection : ConnectionBase, IDisposable
                     {
                         EncodeAndSendPacket(payload);
                     }
-                    catch (Exception ex) when (ex is IOException || ex is OperationCanceledException)
+                    catch (Exception ex) when (ex is IOException or OperationCanceledException or TimeoutException or InvalidOperationException or UnauthorizedAccessException)
                     {
                         // the port is gone: drop this request rather than killing the command thread
-                        _logger?.LogError($"Dropping request, port unavailable: {ex.Message}");
+                        _logger?.LogError($"Dropping request, unable to send: {ex.Message}");
                     }
                 }
             }
