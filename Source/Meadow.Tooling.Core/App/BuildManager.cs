@@ -46,17 +46,23 @@ public partial class BuildManager : IBuildManager
         proc.StartInfo.RedirectStandardOutput = true;
         proc.StartInfo.UseShellExecute = false;
 
-        proc.ErrorDataReceived += (sendingProcess, errorLine) =>
+        // Keep the output so a failure can be reported through BuildErrorText,
+        // otherwise a build or publish fails with no explanation
+        var cleanOutput = new List<string>();
+        void KeepLine(object sender, DataReceivedEventArgs line)
         {
-            Debug.WriteLine(errorLine.Data);
-        };
-        proc.OutputDataReceived += (sendingProcess, dataLine) =>
-        {
-            if (dataLine.Data != null)
+            if (line.Data != null)
             {
-                Debug.WriteLine(dataLine.Data);
+                Debug.WriteLine(line.Data);
+                lock (cleanOutput)
+                {
+                    cleanOutput.Add(line.Data);
+                }
             }
-        };
+        }
+
+        proc.ErrorDataReceived += KeepLine;
+        proc.OutputDataReceived += KeepLine;
 
         proc.Start();
         proc.BeginErrorReadLine();
@@ -65,6 +71,12 @@ public partial class BuildManager : IBuildManager
         proc.WaitForExit();
         var exitCode = proc.ExitCode;
         proc.Close();
+
+        if (exitCode != 0)
+        {
+            BuildErrorText.Add($"'dotnet clean' failed for {projectFilePath} (exit code {exitCode}):");
+            BuildErrorText.AddRange(cleanOutput);
+        }
 
         return exitCode == 0;
     }
